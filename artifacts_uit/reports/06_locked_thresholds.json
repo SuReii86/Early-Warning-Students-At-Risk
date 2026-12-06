@@ -1,0 +1,59 @@
+{
+  "chosen_on": "validation 2026B, sau isotonic calibration",
+  "locked_before_test": true,
+  "primary_policy": "recall_floor",
+  "policies": {
+    "recall_floor": "\u0111\u1ea1t recall m\u1ee5c ti\u00eau c\u1ee7a \u00a711.3 (ti\u00eau ch\u00ed nghi\u1ec7m thu ch\u00ednh)",
+    "precision_floor_050": "precision >= 0.50 r\u1ed3i t\u1ed1i \u0111a recall (\u00a711.1 tu\u1ea7n 8)",
+    "apw_budget_10": "<= 10 c\u1ea3nh b\u00e1o/tu\u1ea7n/l\u1edbp 120 SV (\u00a76.1) \u2014 ch\u1eb7n tr\u1ea7n recall"
+  },
+  "class_size_assumed": 120,
+  "git_commit": "no-git",
+  "thresholds": {
+    "logistic_w3": {
+      "recall_floor": 0.6894,
+      "precision_floor_050": 0.0714,
+      "apw_budget_10": 1.0
+    },
+    "boosting_w3": {
+      "recall_floor": 0.7542,
+      "precision_floor_050": 0.0163,
+      "apw_budget_10": 1.0
+    },
+    "time_aware_w3": {
+      "recall_floor": 0.369,
+      "precision_floor_050": 0.4122,
+      "apw_budget_10": 0.7401
+    },
+    "logistic_w5": {
+      "recall_floor": 0.5625,
+      "precision_floor_050": 0.1053,
+      "apw_budget_10": 1.0
+    },
+    "boosting_w5": {
+      "recall_floor": 0.58,
+      "precision_floor_050": 0.0609,
+      "apw_budget_10": 1.0
+    },
+    "time_aware_w5": {
+      "recall_floor": 0.2713,
+      "precision_floor_050": 0.2755,
+      "apw_budget_10": 0.6842
+    },
+    "logistic_w7": {
+      "recall_floor": 0.5114,
+      "precision_floor_050": 0.0667,
+      "apw_budget_10": 1.0
+    },
+    "boosting_w7": {
+      "recall_floor": 0.5456,
+      "precision_floor_050": 0.01,
+      "apw_budget_10": 1.0
+    },
+    "time_aware_w7": {
+      "recall_floor": 0.2381,
+      "precision_floor_050": 0.2778,
+      "apw_budget_10": 0.7649
+    }
+  }
+}
