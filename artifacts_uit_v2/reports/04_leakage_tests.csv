@@ -1,0 +1,8 @@
+test,status,detail
+T1 monotonic w5->w7,PASS,cohort co 969/17516 dòng (chỉ kiểm đơn điệu trên 16547 sinh viên sống sót — pass có thể không phủ đủ)
+T1 monotonic,PASS,"7 feature tích lũy đơn điệu qua w=[3, 5, 7]"
+T2 label isolation,PASS,không có nhãn/Exam/unregistration trong feature
+T3 perturbation w3,PASS,"xóa 261,935 dòng nguồn trong (21,35] -> snapshot không đổi (69 feature)"
+T3 perturbation w5,PASS,"xóa 244,803 dòng nguồn trong (35,49] -> snapshot không đổi (71 feature)"
+T3 perturbation w7,PASS,"xóa 14,380 dòng nguồn trong (49,63] -> snapshot không đổi (73 feature)"
+T4 coverage,PASS,"5 feature có coverage <50% (đã ghi báo cáo, dùng kèm missing-indicator)"

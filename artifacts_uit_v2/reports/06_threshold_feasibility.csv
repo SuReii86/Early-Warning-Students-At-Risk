@@ -1,0 +1,4 @@
+week,test_base_rate,recall_target_doc,min_alert_rate_needed,min_apw_needed_perfect_precision,apw_budget_doc,recall_ceiling_at_budget,compatible
+3,0.4486,0.6,0.2692,32.3,10.0,0.1858,False
+5,0.4199,0.7,0.2939,35.3,10.0,0.1985,False
+7,0.3806,0.8,0.3044,36.5,10.0,0.219,False

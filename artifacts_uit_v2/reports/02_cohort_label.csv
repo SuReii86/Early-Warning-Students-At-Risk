@@ -1,0 +1,4 @@
+week,cutoff_day,n_cohort,n_dropped_withdrawn_early,n_fail,n_withdrawn_after_cutoff,n_pass,n_distinction,base_rate
+3,21,18407,356,4018,3580,9431,1378,0.4128
+5,35,17516,1247,4018,2689,9431,1378,0.3829
+7,49,16547,2216,4018,1720,9431,1378,0.3468

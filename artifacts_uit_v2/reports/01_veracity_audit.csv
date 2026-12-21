@@ -1,0 +1,10 @@
+issue,n_rows,denominator,pct,rule
+studentAssessment.score khuyết ('?'),1144,80898,1.414,"Giữ NaN + cờ missing; KHÔNG điền 0 (0 là điểm tệ thật, khác với chưa nộp)"
+studentAssessment.is_banked = 1,1472,80898,1.82,"Loại khỏi feature: điểm mang từ presentation trước, không phản ánh hành vi hiện tại"
+assessments.date khuyết (Exam cuối kỳ),186,1164,15.979,"Loại khỏi feature mọi cutoff w<=7: không đối chiếu được thời gian, là sự kiện tương lai"
+studentInfo.imd_band khuyết,675,18763,3.598,Giữ thành nhóm 'Unknown' riêng trong báo cáo fairness; không gộp vào nhóm lớn nhất
+studentRegistration.date_unregistration khuyết,14827,18763,79.023,"KHÔNG phải lỗi: nghĩa là sinh viên không rút môn. Giữ NaN, xử lý ở bước cohort"
+vle.week_from khuyết,1116,3907,28.564,Không dùng week_from/week_to để lọc tuần (khuyết quá nhiều); lọc bằng studentVle.date
+studentVle.date < 0 (truy cập trước ngày khai giảng),72501,922559,7.859,"Giữ lại: là hành vi hợp lệ trước t0, nằm trong mọi cutoff w>=1"
+studentAssessment.date_submitted < 0,1105,80898,1.366,"Giữ lại: nộp sớm trước khai giảng, hợp lệ"
+sinh viên xuất hiện ở nhiều module-presentation,13483,18763,71.86,Bắt buộc group-aware split theo id_student (§3.4) để tránh leakage cấp cá nhân
