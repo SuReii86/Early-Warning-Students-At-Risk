@@ -1,0 +1,148 @@
+{
+  "_note": "Thư viện mẫu câu giải thích lý do báo động cho giảng viên. Chỉnh nội dung trực tiếp tại đây mà không cần sửa code. Mọi câu chữ chỉ mang tính ghi nhận số liệu thực tế, không tiên đoán kết quả hay dán nhãn năng lực sinh viên.",
+  "templates": [
+    {
+      "id": "missed_assessments",
+      "name": "Bài đánh giá quá hạn chưa nộp",
+      "severity": "high",
+      "severity_rank": 3,
+      "description": "Hệ thống ghi nhận sinh viên còn {n_missed} bài đánh giá đã quá hạn nhưng chưa có bản nộp trong môn {course_name} ({code_module}), trên tổng số {n_opened} bài đã mở đến tuần {week}.",
+      "action_hint": "Hỏi thăm xem sinh viên có gặp khó khăn về sức khỏe, thiết bị hay lịch học không, và trao đổi khả năng nộp bổ sung theo quy định môn học.",
+      "highlight_type": "missed",
+      "required_fields": ["n_missed", "course_name", "code_module", "n_opened", "week"],
+      "email_bullet": "Có {n_missed} bài đánh giá trong môn {course_name} đã quá hạn nhưng chưa ghi nhận bản nộp (tính đến tuần {week})."
+    },
+    {
+      "id": "low_weighted_score",
+      "name": "Điểm trung bình quá trình thấp",
+      "severity": "high",
+      "severity_rank": 3,
+      "description": "Điểm trung bình có trọng số các bài đã chấm trong môn {course_name} ({code_module}) hiện là {avg_score}/100, thấp hơn mức đạt chuẩn 50/100 là {below_pass_gap} điểm.",
+      "action_hint": "Trao đổi với sinh viên để rà soát các phần kiến thức còn hổng và gợi ý giờ phụ đạo hoặc tài liệu ôn tập trọng tâm.",
+      "highlight_type": "low_score",
+      "required_fields": ["course_name", "code_module", "avg_score", "below_pass_gap"],
+      "email_bullet": "Điểm trung bình quá trình môn {course_name} hiện ở mức {avg_score}/100 — thầy/cô muốn trao đổi xem em đang vướng ở phần nội dung nào để cùng hỗ trợ."
+    },
+    {
+      "id": "score_drop_within_term",
+      "name": "Điểm bài gần đây giảm so với bài trước",
+      "severity": "high",
+      "severity_rank": 3,
+      "description": "Điểm bài đánh giá gần nhất của môn {course_name} ({code_module}) là {latest_score}/100, giảm {score_drop_abs} điểm so với trung bình các bài trước đó ({prior_score}/100).",
+      "action_hint": "Kiểm tra cùng sinh viên xem sự giảm điểm đến từ mức độ khó của bài mới hay áp lực thời gian giữa học kỳ.",
+      "highlight_type": "latest_vs_prior",
+      "required_fields": ["course_name", "code_module", "latest_score", "score_drop_abs", "prior_score"],
+      "email_bullet": "Điểm bài gần nhất môn {course_name} ({latest_score}/100) giảm {score_drop_abs} điểm so với trung bình các bài trước ({prior_score}/100)."
+    },
+    {
+      "id": "zero_vle_activity",
+      "name": "Chưa ghi nhận truy cập học liệu trực tuyến",
+      "severity": "high",
+      "severity_rank": 3,
+      "description": "Tính đến tuần {week}, hệ thống chưa ghi nhận lượt truy cập nào của sinh viên vào tài liệu trực tuyến môn {course_name} ({code_module}).",
+      "action_hint": "Xác nhận sinh viên có đang gặp lỗi tài khoản/quyền truy cập hệ thống học tập hoặc đang học bằng tài liệu ngoại tuyến không.",
+      "highlight_type": "activity",
+      "required_fields": ["week", "course_name", "code_module"],
+      "email_bullet": "Hệ thống chưa ghi nhận lượt truy cập học liệu trực tuyến môn {course_name} tính đến tuần {week} — em kiểm tra giúp xem tài khoản truy cập có bình thường không."
+    },
+    {
+      "id": "long_inactivity_gap",
+      "name": "Gián đoạn truy cập học liệu nhiều ngày",
+      "severity": "high",
+      "severity_rank": 3,
+      "description": "Hệ thống ghi nhận sinh viên đã {gap_days} ngày liên tiếp chưa truy cập học liệu trực tuyến môn {course_name} ({code_module}) tính đến ngày cắt tuần {week}.",
+      "action_hint": "Chủ động gửi lời hỏi thăm ngắn để chắc chắn sinh viên vẫn theo kịp lịch môn học và không gặp sự cố cá nhân.",
+      "highlight_type": "activity",
+      "required_fields": ["gap_days", "course_name", "code_module", "week"],
+      "email_bullet": "Thầy/cô nhận thấy em đã tạm gián đoạn truy cập học liệu môn {course_name} khoảng {gap_days} ngày gần đây."
+    },
+    {
+      "id": "score_below_course_avg",
+      "name": "Điểm thấp hơn trung bình lớp cùng môn",
+      "severity": "medium",
+      "severity_rank": 2,
+      "description": "Điểm quá trình môn {course_name} ({code_module}) của sinh viên là {avg_score}/100, thấp hơn trung bình các bạn cùng lớp trong kỳ ({course_avg}/100) là {below_course_gap} điểm.",
+      "action_hint": "Gợi ý sinh viên tham gia nhóm học tập cùng lớp hoặc trao đổi thêm ở giờ hỗ trợ của giảng viên.",
+      "highlight_type": "below_class_avg",
+      "required_fields": ["course_name", "code_module", "avg_score", "course_avg", "below_course_gap"],
+      "email_bullet": "Điểm trung bình các bài đã chấm môn {course_name} hiện là {avg_score}/100 (mặt bằng chung của lớp là {course_avg}/100)."
+    },
+    {
+      "id": "score_drop_vs_prev_term",
+      "name": "Điểm giảm so với học kỳ trước",
+      "severity": "medium",
+      "severity_rank": 2,
+      "description": "Điểm trung bình các bài hiện có của sinh viên trong môn {course_name} ({code_module}) là {avg_score}/100, thấp hơn điểm trung bình các bài đã ghi nhận ở học kỳ trước {prev_term} ({prev_term_avg}/100) là {prev_term_drop} điểm.",
+      "action_hint": "Trao đổi xem học kỳ này sinh viên có thay đổi khối lượng môn học, việc làm thêm hay gặp khó khăn khi chuyển sang môn mới không.",
+      "highlight_type": "graded",
+      "required_fields": ["course_name", "code_module", "avg_score", "prev_term", "prev_term_avg", "prev_term_drop"],
+      "email_bullet": "So với học kỳ trước ({prev_term}: {prev_term_avg}/100), điểm quá trình hiện tại ở môn {course_name} ({avg_score}/100) thấp hơn {prev_term_drop} điểm."
+    },
+    {
+      "id": "late_submissions",
+      "name": "Có bài nộp sau hạn",
+      "severity": "medium",
+      "severity_rank": 2,
+      "description": "Hệ thống ghi nhận sinh viên có {n_late} bài đánh giá nộp sau hạn trong môn {course_name} ({code_module}), với độ trễ trung bình {avg_late_days} ngày (trễ nhất {max_late_days} ngày).",
+      "action_hint": "Nhắc lại lịch các hạn nộp sắp tới và hỗ trợ sinh viên lập kế hoạch phân bổ thời gian trong tuần.",
+      "highlight_type": "late",
+      "required_fields": ["n_late", "course_name", "code_module", "avg_late_days", "max_late_days"],
+      "email_bullet": "Có {n_late} bài trong môn {course_name} nộp sau hạn (trung bình trễ {avg_late_days} ngày)."
+    },
+    {
+      "id": "cma_tma_gap",
+      "name": "Điểm bài thực hành/tự luận thấp hơn trắc nghiệm",
+      "severity": "medium",
+      "severity_rank": 2,
+      "description": "Trong môn {course_name} ({code_module}), điểm trung bình bài tự luận/thực hành ({avg_tma}/100) thấp hơn điểm bài trắc nghiệm trực tuyến ({avg_cma}/100) là {tma_cma_gap} điểm.",
+      "action_hint": "Gợi ý sinh viên trao đổi cách triển khai bài tập lớn/thực hành và tự kiểm tra độ hiểu sâu ngoài câu hỏi trắc nghiệm.",
+      "highlight_type": "tma_vs_cma",
+      "required_fields": ["course_name", "code_module", "avg_tma", "avg_cma", "tma_cma_gap"],
+      "email_bullet": "Điểm bài thực hành/tự luận môn {course_name} ({avg_tma}/100) đang chênh lệch so với bài trắc nghiệm ({avg_cma}/100)."
+    },
+    {
+      "id": "vle_activity_drop",
+      "name": "Tương tác học liệu giảm so với các tuần trước",
+      "severity": "medium",
+      "severity_rank": 2,
+      "description": "Lượt truy cập học liệu trực tuyến tuần {week} môn {course_name} ({code_module}) là {clicks_now} lượt, giảm {drop_pct}% so với trung bình các tuần trước đó ({clicks_prev3} lượt/tuần).",
+      "action_hint": "Hỏi thăm nhịp học tuần qua để kịp thời hỗ trợ nếu sinh viên đang bận lịch thi môn khác hoặc công việc cá nhân.",
+      "highlight_type": "activity",
+      "required_fields": ["week", "course_name", "code_module", "clicks_now", "drop_pct", "clicks_prev3"],
+      "email_bullet": "Hoạt động xem học liệu môn {course_name} trong tuần {week} giảm {drop_pct}% so với các tuần trước."
+    },
+    {
+      "id": "heavy_load_retake",
+      "name": "Học lại kết hợp khối lượng tín chỉ cao",
+      "severity": "medium",
+      "severity_rank": 2,
+      "description": "Hệ thống ghi nhận sinh viên đã từng học môn {course_name} ({code_module}) trước đây {prev_attempts} lần và học kỳ này đang đăng ký tổng cộng {studied_credits} tín chỉ.",
+      "action_hint": "Cân nhắc gặp cố vấn học tập để cùng rà soát cách phân bổ thời gian cho các môn trọng tâm trong học kỳ.",
+      "highlight_type": "course_context",
+      "required_fields": ["course_name", "code_module", "prev_attempts", "studied_credits"],
+      "email_bullet": "Học kỳ này em đang đăng ký {studied_credits} tín chỉ đồng thời học lại môn {course_name} ({prev_attempts} lần trước đó), thầy/cô muốn hỏi thăm xem tiến độ phân bổ thời gian có ổn không."
+    },
+    {
+      "id": "low_resource_diversity",
+      "name": "Mức khai thác học liệu và diễn đàn còn hạn chế",
+      "severity": "low",
+      "severity_rank": 1,
+      "description": "Trong môn {course_name} ({code_module}), sinh viên mới truy cập {n_activity_types} loại học liệu khác nhau (trung bình lớp là {course_avg_types} loại) tính đến tuần {week}.",
+      "action_hint": "Giới thiệu thêm các mục bài tập mẫu, diễn đàn hỏi đáp hoặc tài liệu tham khảo hữu ích trên trang môn học.",
+      "highlight_type": "activity",
+      "required_fields": ["course_name", "code_module", "n_activity_types", "course_avg_types", "week"],
+      "email_bullet": "Em có thể xem thêm các mục bài giảng, bài tập mẫu và diễn đàn hỏi đáp trên trang môn {course_name} để dễ trao đổi hơn."
+    },
+    {
+      "id": "no_graded_score_yet",
+      "name": "Chưa có điểm đánh giá được chấm",
+      "severity": "low",
+      "severity_rank": 1,
+      "description": "Tính đến tuần {week}, môn {course_name} ({code_module}) đã mở {n_opened} bài đánh giá nhưng sinh viên chưa có điểm nào được ghi nhận.",
+      "action_hint": "Kiểm tra lại trạng thái nộp bài và chấm bài của môn học trước khi trao đổi thêm với sinh viên.",
+      "highlight_type": "missed",
+      "required_fields": ["week", "course_name", "code_module", "n_opened"],
+      "email_bullet": "Tính đến tuần {week}, môn {course_name} chưa ghi nhận điểm bài đánh giá nào của em."
+    }
+  ]
+}
