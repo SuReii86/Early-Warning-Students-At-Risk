@@ -6,7 +6,54 @@ Hệ thống cảnh báo sớm sinh viên có nguy cơ rớt/rút môn theo ki�
 
 ---
 
-## Điểm nổi bật: Bộ dữ liệu mới `new_dataset/v2/` (UIT K2024 — 11 ngành đại trà)
+## Thông tin nhóm — Nhóm 5
+
+| MSSV | Họ và tên |
+|---|---|
+| `24521940` | Phan Lê Tuấn |
+| `24521749` | Hồ Ngọc Vương Thương |
+| `24521791` | Ngô Văn Tĩnh |
+
+---
+
+## Mô tả bài toán
+
+- **Đầu vào:** 7 bảng CSV chuẩn OULAD gồm thông tin đăng ký môn (`studentInfo`, `studentRegistration`), danh mục môn (`courses`), bài đánh giá (`assessments`, `studentAssessment`), tài nguyên và nhật ký học tập LMS (`vle`, `studentVle`). Dữ liệu suy luận **không cần nhãn `final_result`**.
+- **Đầu ra:** Xác suất rủi ro đã hiệu chỉnh (calibrated probability), mức cảnh báo theo ngưỡng khóa cứng, top lý do giải thích (SHAP / đóng góp tuyến tính), và gợi ý hỗ trợ cho giảng viên.
+- **Nhãn mục tiêu:** Nhị phân — `1` nếu `final_result` ∈ {`Fail`, `Withdrawn`}, `0` nếu ∈ {`Pass`, `Distinction`}.
+- **Mốc dự đoán (cutoff):** Cuối **tuần 3 (ngày 21)**, **tuần 5 (ngày 35)**, **tuần 7 (ngày 49)**. Chỉ dùng dữ liệu phát sinh với `date <= 7*w`; sinh viên đã rút môn trước cutoff được loại khỏi cohort của mốc đó.
+- **Ràng buộc cốt lõi:** Chống rò rỉ dữ liệu theo thời gian và theo cá nhân sinh viên; không dùng thuộc tính nhạy cảm (`gender`, `region`, `imd_band`, `age_band`, `disability`) làm feature nhưng bắt buộc đo fairness sau dự đoán; quyết định can thiệp thuộc về con người.
+
+---
+
+## Giải pháp và kiến trúc
+
+```text
+7 CSV (OULAD / UIT v1 / UIT v2)
+  → src.data_load     (na_values='?', Veracity audit, data_hash)
+  → src.cohort        (lọc sinh viên còn hiệu lực & gán nhãn theo cutoff w ∈ {3, 5, 7})
+  → src.features      (build_snapshot(w) DUY NHẤT: 69/71/73 feature point-in-time)
+  → src.leakage_tests (4 nhóm test T1–T4, chặn pipeline nếu fail)
+  → src.split         (temporal + group-aware theo id_student)
+  → src.train         (3 họ mô hình × 3 tuần = 9 cấu hình + isotonic calibration + khóa ngưỡng trên val)
+  → src.fairness      (đo equalized odds, TPR/FPR/ECE gap trên 5 thuộc tính nhạy cảm)
+  → src.alerts        (sinh cảnh báo + SHAP + spot-check khớp snapshot)
+  → Dashboard Streamlit:
+       • /             (Quản trị viên — dashboard/app.py, chỉ số kỹ thuật & SHAP)
+       • /giang-vien   (Giảng viên — dashboard/pages/giang-vien.py, chỉ đọc, bảng điểm & liên hệ SV)
+```
+
+| Thành phần | Thiết kế kỹ thuật |
+|---|---|
+| **Feature pipeline dùng chung** | Một hàm `build_snapshot(week)` cho cả train, test và dashboard — tránh lệch feature giữa huấn luyện và suy luận. |
+| **3 họ mô hình (`src/models.py`)** | `logistic` (baseline L2 + missing-indicator), `boosting` (LightGBM cây nông `max_depth=4, num_leaves=15`), `time_aware` (LightGBM chỉ dùng chuỗi thời gian, delta/slope, gap, tiến độ nộp bài & `score_trend`; bỏ các feature điểm tổng hợp tĩnh). |
+| **Xử lý mất cân bằng & Calibration** | Base rate thực tế `38–45%` nên không dùng `class_weight`/SMOTE; hiệu chỉnh xác suất bằng `CalibratedClassifierCV(FrozenEstimator(...), method="isotonic")` trên tập validation và điều khiển Recall/Precision bằng ngưỡng. |
+| **Chính sách ngưỡng (`src/thresholds.py`)** | Xuất 3 chính sách (`recall_floor`, `precision_floor_050`, `apw_budget_10`), khóa trên validation (`06_locked_thresholds.json`) trước khi chấm test. |
+| **Giải thích & an toàn** | LightGBM dùng SHAP `TreeExplainer`, `logistic` dùng đóng góp tuyến tính từ `coef_`. Cổng `/giang-vien` tách biệt hoàn toàn, chỉ đọc dataset và lưu lịch sử gửi thông báo ở thư mục riêng. |
+
+---
+
+## Khắc phục sau báo cáo giữa kỳ: Bộ dữ liệu mới `new_dataset/v2/` (UIT K2024 — 11 ngành đại trà)
 
 So với **OULAD** (dữ liệu 2013–2014 của Open University Anh) và **UIT v1** (`new_dataset/csv/`, chỉ có 1 ngành `ATTT`, 39 môn và cơ chế tuyến tính quá đơn giản), bộ dữ liệu **UIT v2 (`new_dataset/v2/`)** được thiết kế lại toàn bộ để bám sát chương trình đào tạo và hành vi học vụ thực tế tại UIT mà vẫn **giữ nguyên 100% schema 7 bảng CSV chuẩn OULAD**:
 
@@ -74,7 +121,7 @@ So với **OULAD** (dữ liệu 2013–2014 của Open University Anh) và **UIT
 
 ---
 
-## Cài đặt & Chạy
+## Hướng dẫn cài đặt và chạy
 
 ### 1. Cài thư viện
 
@@ -133,34 +180,7 @@ python -m src.alerts          # 8. cảnh báo + SHAP + spot-check
 
 ---
 
-## Bốn điểm OULAD thật khác tài liệu hướng dẫn
-
-Đã kiểm chứng bằng cách đếm trực tiếp trên CSV:
-
-| Tài liệu hướng dẫn | Dữ liệu thật | Xử lý trong code |
-|---|---|---|
-| Base rate 20–30%, cần class weighting + SMOTE | **52,8%** (42–45% sau lọc cohort) | Bỏ weighting/SMOTE; điều khiển recall/precision bằng **ngưỡng** để giữ calibration |
-| `score = -1` = không nộp | OULAD & UIT dùng `'?'`; không có `-1` | `na_values=['?']` mọi lần đọc |
-| ~32.593 sinh viên | `32.593` **dòng** / `28.785` sinh viên | Group-aware split theo `id_student` |
-| Tuần 3 có điểm đầu môn | Chỉ 11/22 module-presentation có bài đến hạn → 58% chưa có điểm | Missing-indicator, không fill `0` |
-
-## Phát hiện chính: Hai tiêu chí nghiệm thu loại trừ nhau
-
-- Tài liệu §11.3 đòi **recall ≥ 0,60 / 0,70 / 0,80** (tuần 3/5/7), nhưng §6.1 giới hạn **~10 cảnh báo/tuần/lớp 120 SV**.
-- Trên **OULAD test** (base rate tuần 5 = `0,378`), đạt recall `0,70` cần ≥ `31,7` cảnh báo/tuần kể cả khi precision = `100%`; với budget `10` cảnh báo, trần recall chỉ `0,221`.
-- Trên **UIT v2 test** (`2027A`, `06_threshold_feasibility.csv`), mâu thuẫn tương tự ở cả 3 tuần:
-
-| Tuần | Base rate (`2027A`) | Recall mục tiêu | APW tối thiểu (kể cả Prec 100%) | Trần Recall tại APW = 10 | Tương thích |
-|---|---:|---:|---:|---:|---|
-| 3 | 0,4486 | 0,60 | `32,3` | 0,1858 | `False` |
-| 5 | 0,4199 | 0,70 | `35,3` | 0,1985 | `False` |
-| 7 | 0,3806 | 0,80 | `36,5` | 0,2190 | `False` |
-
-`src/thresholds.py` không tự chọn một bên mà xuất **3 chính sách ngưỡng** (`recall_floor`, `precision_floor_050`, `apw_budget_10`) và **khóa ngưỡng trên tập validation (`2026B`)** trước khi chạm test (`06_locked_thresholds.json`).
-
----
-
-## Kết quả Thực nghiệm
+## Kết quả đạt được
 
 ### 1. Bộ dữ liệu UIT v2 — `artifacts_uit_v2/` (test `2027A`, `data_hash = 7d898eb8a74fc391`)
 
@@ -180,7 +200,7 @@ Kiểm chứng chất lượng trên `artifacts_uit_v2/`:
 - **Leakage (`04_leakage_tests.csv`):** **TẤT CẢ TEST PASS** (`T1` đơn điệu 7 feature tích lũy; `T2` cô lập nhãn/Exam; `T3` xóa `261.935` / `244.803` / `14.380` dòng tương lai ở w3/w5/w7 → snapshot không đổi; `T4` gắn cờ `5` feature có coverage `< 50%` ở tuần 3 và dùng kèm missing-indicator).
 - **Calibration:** **9/9 cấu hình đều đạt `ECE < 0,04`** (tốt nhất `0,0148` ở `boosting` tuần 7).
 - **Cảnh báo & SHAP (`08_alerts.csv`, `08_shap_spot_check.csv`):** Sinh `664` / `763` / `750` cảnh báo (w3/w5/w7); spot-check **`90/90` (`100%`) khớp giá trị snapshot → PASS**.
-- **Học tương tác thật:** `boosting` vượt `logistic` ở cả 3 tuần, và `time_aware` (bỏ toàn bộ điểm TB) vẫn đạt `AUC 0,7934–0,9006` (tăng mạnh so với `0,6464–0,7177` ở v1).
+- **Học tương tác thật:** `boosting` vượt `logistic` ở cả 3 tuần, và `time_aware` (chỉ dùng chuỗi thời gian & xu hướng, bỏ các feature điểm tổng hợp tĩnh) vẫn đạt `AUC 0,7934–0,9006` (tăng mạnh so với `0,6464–0,7177` ở v1).
 
 ### 2. Đối chiếu với OULAD thật và UIT v1
 
@@ -196,9 +216,32 @@ Kiểm chứng chất lượng trên `artifacts_uit_v2/`:
 
 *(Số liệu UIT v1/v2 cao hơn OULAD thật vì là dữ liệu tổng hợp có tín hiệu nhân quả rõ hơn — không phải do mô hình tốt hơn. Tuy nhiên, v2 đã kéo độ khó về thực tế hơn nhiều so với v1 và loại bỏ tình trạng rule đơn đạt 94% precision.)*
 
----
+### 3. Bốn điểm OULAD thật khác tài liệu hướng dẫn
 
-## Fairness: Loại thuộc tính nhạy cảm khỏi feature vẫn chưa đủ
+Đã kiểm chứng bằng cách đếm trực tiếp trên CSV:
+
+| Tài liệu hướng dẫn | Dữ liệu thật | Xử lý trong code |
+|---|---|---|
+| Base rate 20–30%, cần class weighting + SMOTE | **52,8%** (42–45% sau lọc cohort) | Bỏ weighting/SMOTE; điều khiển recall/precision bằng **ngưỡng** để giữ calibration |
+| `score = -1` = không nộp | OULAD & UIT dùng `'?'`; không có `-1` | `na_values=['?']` mọi lần đọc |
+| ~32.593 sinh viên | `32.593` **dòng** / `28.785` sinh viên | Group-aware split theo `id_student` |
+| Tuần 3 có điểm đầu môn | Chỉ 11/22 module-presentation có bài đến hạn → 58% chưa có điểm | Missing-indicator, không fill `0` |
+
+### 4. Phát hiện chính: Hai tiêu chí nghiệm thu loại trừ nhau
+
+- Tài liệu §11.3 đòi **recall ≥ 0,60 / 0,70 / 0,80** (tuần 3/5/7), nhưng §6.1 giới hạn **~10 cảnh báo/tuần/lớp 120 SV**.
+- Trên **OULAD test** (base rate tuần 5 = `0,378`), đạt recall `0,70` cần ≥ `31,7` cảnh báo/tuần kể cả khi precision = `100%`; với budget `10` cảnh báo, trần recall chỉ `0,221`.
+- Trên **UIT v2 test** (`2027A`, `06_threshold_feasibility.csv`), mâu thuẫn tương tự ở cả 3 tuần:
+
+| Tuần | Base rate (`2027A`) | Recall mục tiêu | APW tối thiểu (kể cả Prec 100%) | Trần Recall tại APW = 10 | Tương thích |
+|---|---:|---:|---:|---:|---|
+| 3 | 0,4486 | 0,60 | `32,3` | 0,1858 | `False` |
+| 5 | 0,4199 | 0,70 | `35,3` | 0,1985 | `False` |
+| 7 | 0,3806 | 0,80 | `36,5` | 0,2190 | `False` |
+
+`src/thresholds.py` không tự chọn một bên mà xuất **3 chính sách ngưỡng** (`recall_floor`, `precision_floor_050`, `apw_budget_10`) và **khóa ngưỡng trên tập validation (`2026B`)** trước khi chạm test (`06_locked_thresholds.json`).
+
+### 5. Fairness: Loại thuộc tính nhạy cảm khỏi feature vẫn chưa đủ
 
 Cả 5 thuộc tính nhạy cảm (`gender`, `region`, `imd_band`, `age_band`, `disability`) đều không nằm trong feature space (có `assert_no_sensitive_in_features()` tự động). Tuy nhiên:
 - **Trên UIT v2 (`07_fairness_gaps.csv`):** Đủ cỡ mẫu đo cả **5/5 thuộc tính (`45` cấu hình)** kể cả `disability`. `gender` (`0,0060–0,0404` ở `boosting`) và `disability` (`0,0123–0,0562`) khá cân bằng, nhưng vẫn có **`20/45` cấu hình có `equalized_odds_gap > 0,10`** — tập trung ở `region` (vd. `boosting` w3 `0,1732`, w5 `0,1176`, nhóm thấp nhất `Tây Nguyên`) và `imd_band` (`0,1392–0,1565`). Đây là bằng chứng rõ của **proxy gián tiếp qua hành vi**.
@@ -208,7 +251,7 @@ Biện pháp giảm thiểu (ngưỡng theo nhóm / reweighting) chưa triển k
 
 ---
 
-## Cấu trúc Thư mục
+## Cấu trúc thư mục
 
 ```text
 src/                             pipeline dùng chung (không sửa khi đổi dataset)
